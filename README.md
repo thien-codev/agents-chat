@@ -1,6 +1,43 @@
 # Agent team chat
 
-A group chat where a team of AI agents works together with you. You describe your company or project, choose how many agents you want and set your own role (CEO by default). You can also import your own agents from `.md` files.
+A group chat where a team of AI agents works together with you. You describe your company, project, study or plan, choose how many agents you want and set your own role (CEO by default). You can also import your own agents from `.md` files.
+
+New here? Read [How to use the agent team chat](docs/user-guide.md). It also opens inside the page, from **How it works** and **Guide**, or with `#guide` at the end of the page's link.
+
+## See it working
+
+![Video of a conversation: the user asks for more repeat orders, the agents type and answer each other, one makes a plan, another writes a task and an email](docs/images/conversation.gif)
+
+This 26-second video shows the real page: who is typing, agents who answer each other, a handoff, a new task and a message to one agent. The conversation is an example written for the video, not real Claude replies. [Watch it sharper as MP4](docs/images/conversation.mp4).
+
+These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
+
+![A team of five agents answers a message in the group chat](docs/images/chat.png)
+
+![The setup page lists five proposed members, each with a drawn character](docs/images/members.png)
+
+| Setup on a phone | The guide inside the page | Chat in dark mode |
+|---|---|---|
+| ![Setup on a phone](docs/images/phone-setup.png) | ![The guide on a phone](docs/images/phone-guide.png) | ![The chat on a phone in dark mode](docs/images/phone-chat-dark.png) |
+
+### Test results
+
+On 29 December 2026, `npm test` ran 12 browser tests: 12 passed, 0 failed.
+
+| What was tested | Result |
+|---|---|
+| Create a team, chat with it, and find it again after a reload | Passed |
+| Import agents from Markdown word for word | Passed |
+| A copied team comes back with its name, role, context, rules and members | Passed |
+| A pasted task result goes to the chat and the team answers | Passed |
+| A visitor who can't save to the database keeps the team in the browser | Passed |
+| A linked Claude session and the chat know each other's context | Passed |
+| Without a database, a pasted report reaches the agents | Passed |
+| A full browser says that the team is not saved | Passed |
+| The guide opens from the page and from a `#guide` link | Passed |
+| Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
+
+Not covered yet: real Claude replies, the real artifact database, and a visitor from another organization.
 
 ## How it works
 
@@ -11,18 +48,24 @@ The app is one web page, published as a Claude artifact. It has no server of its
 | Screen | Plain HTML, CSS and JavaScript |
 | Agents' replies | Claude, called from the page with the signed-in user's own usage |
 | Saved data | The artifact's database, or the browser's storage when the database can't be used |
+| Claude session link | Optional. A session reads the chat and keeps its report in the database. The page wakes it with a scheduled task that the session made for itself |
 | Real work | Optional. A team linked to a scheduled task can start a Claude Code job |
 
 - Agents reply only while the page is open.
-- A team without a linked scheduled task can only write text and task briefs.
+- A team without a linked scheduled task can only write text and task briefs. The user takes a brief to Claude or a person and sends the result back to the team.
+- People from outside the owner's organization can't save to the database, so their teams stay in their own browser. **Copy team** gives them a text they can keep, move or share.
 
 ## Files
 
 - `src/index.html`: the page's markup
 - `src/styles.css`: the design
 - `src/app.js`: everything the page does, including the agents' prompts and the standard team rules (`RULES`)
-- `scripts/build.mjs`: joins the three into `dist/index.html`, the file that gets published
+- `docs/user-guide.md`: the guide for users, on GitHub and inside the page. Change it when a feature changes
+- `scripts/build.mjs`: joins these files into `dist/index.html`, the file that gets published
+- `scripts/guide.mjs`: turns the guide into HTML. It knows only the Markdown listed at its top
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
+- `scripts/screenshots.mjs`: takes the pictures in `docs/images/` again, with `npm run screenshots`
+- `scripts/demo-video.mjs`: records the conversation video again, with `npm run video`. It needs ffmpeg
 - `test/smoke.test.mjs`: browser tests
 - `docs/design-note.md`: why the design looks the way it does
 
@@ -47,4 +90,4 @@ Locally, the replies are fixed text and teams are saved in your browser. The tes
 
 ## Publish
 
-Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote".
+Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote". The page uses `mcp` to wake a linked Claude session and to start real work.

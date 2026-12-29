@@ -7,6 +7,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node scripts/dev.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "video": "node scripts/demo-video.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "engines": { "node": ">=20" },
