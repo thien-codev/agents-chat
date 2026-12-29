@@ -6,7 +6,11 @@ New here? Read [How to use the agent team chat](docs/user-guide.md). It also ope
 
 ## See it working
 
-These pictures come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
+![Video of a conversation: the user asks for more repeat orders, the agents type and answer each other, one makes a plan, another writes a task and an email](docs/images/conversation.gif)
+
+This 26-second video shows the real page: who is typing, agents who answer each other, a handoff, a new task and a message to one agent. The conversation is an example written for the video, not real Claude replies. [Watch it sharper as MP4](docs/images/conversation.mp4).
+
+These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
 
 ![A team of five agents answers a message in the group chat](docs/images/chat.png)
 
@@ -58,6 +62,7 @@ The app is one web page, published as a Claude artifact. It has no server of its
 - `scripts/guide.mjs`: turns the guide into HTML. It knows only the Markdown listed at its top
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
 - `scripts/screenshots.mjs`: takes the pictures in `docs/images/` again, with `npm run screenshots`
+- `scripts/demo-video.mjs`: records the conversation video again, with `npm run video`. It needs ffmpeg
 - `test/smoke.test.mjs`: browser tests
 - `docs/design-note.md`: why the design looks the way it does
 
