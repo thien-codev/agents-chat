@@ -46,6 +46,55 @@ test("create a team, chat with it, and find it again after a reload", async () =
   assert.deepEqual(errors, []);
 });
 
+// Lets a test answer the prompts itself: window.reply(prompt) returns a text, throws, or returns undefined for the stand-in's own reply.
+const withReplies = (page, reply) => page.addInitScript(`{
+  const reply = ${reply};
+  let real;
+  Object.defineProperty(window, "claude", {get: () => real, set: v => {
+    real = {...v, use: async name => {
+      const tool = await v.use(name);
+      if (name !== "sample") return tool;
+      return Object.assign(async (prompt, options) => {
+        const text = reply(prompt);
+        if (text === undefined) return tool(prompt, options);
+        options?.onText?.({text});
+        return {text, modelApplied: "claude-sonnet-5-6"};
+      }, {json: tool.json});
+    }};
+  }});
+}`);
+async function startChat(page, message) {
+  await page.fill("#ctx", "A small coffee shop that wants more customers on weekdays.");
+  await page.click("#gen");
+  await page.locator("#ags .ag").nth(4).waitFor();
+  await page.click("#open");
+  await page.fill("#t", message);
+  await page.press("#t", "Enter");
+}
+
+test("every teammate who gets work in one message answers", async () => {
+  const {page, errors} = await open(1280, page => withReplies(page, prompt =>
+    prompt.startsWith('You are "product-owner"')
+      ? JSON.stringify({say: "designer, please draw it. qa-tester, please list the checks.", next: ["designer", "qa-tester", "nobody"], task: null})
+      : undefined));
+  await startChat(page, "What should we do first?");
+  await page.getByText("Stand-in full answer from designer.").waitFor({timeout: 30000});
+  await page.getByText("Stand-in full answer from qa-tester.").waitFor({timeout: 30000});
+  assert.deepEqual(errors, []);
+});
+
+test("when Claude fails, the page says so and Continue asks again", async () => {
+  const {page, errors} = await open(1280, page => withReplies(page, prompt => {
+    if (prompt.startsWith("You are ") && !window.failed) { window.failed = true; throw {code: "rate_limited"}; }
+  }));
+  await startChat(page, "What should we do first?");
+  await page.locator("#more").waitFor({timeout: 30000});
+  assert.notEqual(await page.textContent("#state"), "");
+  await page.click("#more");
+  await page.getByText("Stand-in full answer from product-owner.").waitFor({timeout: 30000});
+  assert.deepEqual(errors, []);
+});
+
 test("import agents from Markdown word for word", async () => {
   const {page, errors} = await open();
   await page.setInputFiles("#file", {

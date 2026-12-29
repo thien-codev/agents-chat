@@ -72,6 +72,7 @@ One file can hold one agent or many. If a file has no such header, Claude finds 
 ## Talk with the team
 
 - **Write to everyone.** Every agent considers your message, and those with something to add answer.
+- **Agents pass work on.** An agent can ask up to three teammates in one message, and each of them answers.
 - **Write to one agent.** Type @ and the name, such as @menu-planner, or press the agent in the member list and then **Mention in chat**.
 - **Change direction.** Just send another message. The team reads it and turns to it, even while others are typing.
 - **Continue.** If this button appears, the round stopped before everyone had spoken. Press it to go on.

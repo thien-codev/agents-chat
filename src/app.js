@@ -343,9 +343,9 @@ ${code.files.map(f=>f.p).join("\n").slice(0,12000)}
 `:`- In this message you can only write. You cannot browse, open files, run code, contact people or change anything. Never say you did, checked or measured something unless a message marked [real work] or [Claude session], a session report or a task result says so.`} Never invent numbers or facts about the company.
 ${t.work?`- This team can do real work in ${t.work.repo}. Writing a task starts it: the members then design, code, review and test it for real, in that order, and report here in messages marked [real work]. It can change code, run the tests and open a pull request. Start one when ${me.name} asks in any words for something to be fixed, changed, built, run or tested, and it is clear enough to begin. ${me.name} does not need to say "task" or "start". If one important thing is unclear, ask ${me.name} first, at most once, with a suggested answer. Before starting, let the members whose input shapes the work speak. The brief must stand alone: goal, scope, each decision made in this chat, what is out of scope, acceptance checks. Never add merging, deploying, deleting or spending unless ${me.name} asked for it.
 - While a task is Starting or Working now, do not start another for the same work. New wishes from ${me.name} are read before the next stage, so just confirm them.`:`- When the team has agreed on work that must happen outside the chat, and no task covers it, write one task. Its brief must stand alone: goal, scope, steps, how to tell it is done.`}
-- "next" is a teammate you asked something or who should react to you, or "human" when nobody needs to. Never choose yourself.${last?`\n- This is the last turn of this round. Sum up where the team stands for ${me.name}, and set next to "human".`:""}
+- "next" lists every teammate you asked for something or who should react to you, the most important first, 3 at most. Only they get to answer, so include each one you gave work to. Use [] when nobody needs to. Never list yourself.${last?`\n- This is the last turn of this round. Sum up where the team stands for ${me.name}, and set next to [].`:""}
 
-Reply with only JSON: {"say": string, "next": string, "task": null or {"title": string under 70 characters, "brief": string}}`}
+Reply with only JSON: {"say": string, "next": [string], "task": null or {"title": string under 70 characters, "brief": string}}`}
 const WHY={rate_limited:"Your Claude usage limit was reached. Try again later.",not_granted:"The agents need your permission to use Claude. Reload the page and allow it.",session_expired:"Sign in to Claude again, then retry.",sampling_disabled:"Claude is not available for this account.",refused:"Claude declined this one. Say it differently and try again.",prompt_too_large:"The team and chat are too long for one reply. Shorten some descriptions or start a new team."};
 const use=async n=>{try{return await window.claude?.use?.(n)??null}catch{return null}};
 let turn=0,mcp=null,canTool=false;
@@ -508,11 +508,11 @@ async function run(q,fresh){
       try{r=answer(a.text)}catch{throw{code:"invalid_json"}}if(want&&by!==want)msg=mname(want)+" was not available, so the automatic model answered."}
     catch(e){busy.delete(who);if(!live())return;untype(who);fail(e,item);return}
     busy.delete(who);if(!live())return;
-    const text=typeof r?.say==="string"?r.say.trim():"",hs=t.members.map(m=>m.handle),next=hs.includes(r?.next)&&r.next!==who?r.next:null;untype(who);
+    const text=typeof r?.say==="string"?r.say.trim():"",hs=t.members.map(m=>m.handle),next=[...new Set([r?.next].flat())].filter(h=>hs.includes(h)&&h!==who).slice(0,3);untype(who);
     if(!text)return;
-    sent++;await post(id,who,text,next||t.me.name,{...(mname(by)?{model:by}:{}),...(read.size?{read:[...read].slice(0,20)}:{})});
+    sent++;await post(id,who,text,next[0]||t.me.name,{...(mname(by)?{model:by}:{}),...(read.size?{read:[...read].slice(0,20)}:{})});
     if(r.task&&typeof r.task.title==="string"&&!made){made=true;const[ts,k]=stamp();await S.set(`teams/${id}/tasks/${k}`,{title:r.task.title.slice(0,90),brief:String(r.task.brief||r.task.title).slice(0,8000),by:who,status:t.work?"queued":"open",...(t.work?{work:true}:{}),ts});if(t.work){started=true;const x=await fire(id,k);if(x){msg=x;bad=1}}}
-    if(live()&&next&&!started&&!halt&&!q.some(x=>x.who===next)&&!busy.has(next))q.push({who:next,must:true})};
+    if(live()&&!started&&!halt)for(const h of next)if(!q.some(x=>x.who===h)&&!busy.has(h))q.push({who:h,must:true})};
   try{
     if(fresh)plans=q=await round(fresh);
     const pool=new Set();

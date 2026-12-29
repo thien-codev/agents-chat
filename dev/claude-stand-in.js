@@ -16,7 +16,7 @@
       })).join("\n") + "\n";
     } else {
       const who = prompt.match(/^You are "([^"]+)"/)?.[1] || "agent";
-      text = JSON.stringify({say: `Stand-in full answer from ${who}.`, next: "human", task: null});
+      text = JSON.stringify({say: `Stand-in full answer from ${who}.`, next: [], task: null});
     }
     onText?.({text});
     return {text, modelApplied: model};

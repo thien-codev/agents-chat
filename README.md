@@ -22,11 +22,13 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 12 browser tests: 12 passed, 0 failed.
+On 29 December 2026, `npm test` ran 14 browser tests: 14 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
 | Create a team, chat with it, and find it again after a reload | Passed |
+| Every teammate who gets work in one message answers | Passed |
+| When Claude fails, the page says so and **Continue** asks again | Passed |
 | Import agents from Markdown word for word | Passed |
 | A copied team comes back with its name, role, context, rules and members | Passed |
 | A pasted task result goes to the chat and the team answers | Passed |
@@ -37,7 +39,11 @@ On 29 December 2026, `npm test` ran 12 browser tests: 12 passed, 0 failed.
 | The guide opens from the page and from a `#guide` link | Passed |
 | Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
 
-Not covered yet: real Claude replies, the real artifact database, and a visitor from another organization.
+These tests use stand-in replies.
+
+The same day, a Claude session also went through the whole journey as a new user: create a team, chat, take a task, paste its result, reload, link a session, let the team answer it and write back to it. The session answered every prompt of the page by hand, with a simulated database and a simulated wake-up call. A second run did the main steps as a visitor who can't save to the database. This found one bug: when an agent gave work to two teammates, only one of them answered. It is fixed and has its own test.
+
+Not covered yet: the page answering by itself on claude.ai from start to finish, and a real visitor from another organization.
 
 ## How it works
 
