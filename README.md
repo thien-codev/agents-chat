@@ -1,6 +1,8 @@
 # Agent team chat
 
-A group chat where a team of AI agents works together with you. You describe your company or project, choose how many agents you want and set your own role (CEO by default). You can also import your own agents from `.md` files.
+A group chat where a team of AI agents works together with you. You describe your company, project, study or plan, choose how many agents you want and set your own role (CEO by default). You can also import your own agents from `.md` files.
+
+New here? Read [How to use the agent team chat](docs/user-guide.md). It also opens inside the page, from **How it works** and **Guide**, or with `#guide` at the end of the page's link.
 
 ## How it works
 
@@ -14,14 +16,17 @@ The app is one web page, published as a Claude artifact. It has no server of its
 | Real work | Optional. A team linked to a scheduled task can start a Claude Code job |
 
 - Agents reply only while the page is open.
-- A team without a linked scheduled task can only write text and task briefs.
+- A team without a linked scheduled task can only write text and task briefs. The user takes a brief to Claude or a person and sends the result back to the team.
+- People from outside the owner's organization can't save to the database, so their teams stay in their own browser. **Copy team** gives them a text they can keep, move or share.
 
 ## Files
 
 - `src/index.html`: the page's markup
 - `src/styles.css`: the design
 - `src/app.js`: everything the page does, including the agents' prompts and the standard team rules (`RULES`)
-- `scripts/build.mjs`: joins the three into `dist/index.html`, the file that gets published
+- `docs/user-guide.md`: the guide for users, on GitHub and inside the page. Change it when a feature changes
+- `scripts/build.mjs`: joins these files into `dist/index.html`, the file that gets published
+- `scripts/guide.mjs`: turns the guide into HTML. It knows only the Markdown listed at its top
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
 - `test/smoke.test.mjs`: browser tests
 - `docs/design-note.md`: why the design looks the way it does
@@ -47,4 +52,4 @@ Locally, the replies are fixed text and teams are saved in your browser. The tes
 
 ## Publish
 
-Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote".
+Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote". Only teams linked to a scheduled task need `mcp`, so leave it out of a new copy.
