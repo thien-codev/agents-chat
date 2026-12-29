@@ -10,6 +10,12 @@ New here? Read [How to use the agent team chat](docs/user-guide.md). It also ope
 
 This 26-second video shows the real page: who is typing, agents who answer each other, a handoff, a new task and a message to one agent. The conversation is an example written for the video, not real Claude replies. [Watch it sharper as MP4](docs/images/conversation.mp4).
 
+### A Claude session and the chat know each other's context
+
+![Video with a Claude session on the left and the chat on the right: a decision made in the session reaches the agents, and a message in the chat wakes the session](docs/images/sync.gif)
+
+The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [22 tests of the sync and of reloads](test/sync.test.mjs).
+
 These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
 
 ![A team of five agents answers a message in the group chat](docs/images/chat.png)
@@ -76,7 +82,7 @@ The app is one web page, published as a Claude artifact. It has no server of its
 - `scripts/guide.mjs`: turns the guide into HTML. It knows only the Markdown listed at its top
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
 - `scripts/screenshots.mjs`: takes the pictures in `docs/images/` again, with `npm run screenshots`
-- `scripts/demo-video.mjs`: records the conversation video again, with `npm run video`. It needs ffmpeg
+- `scripts/demo-video.mjs` and `scripts/sync-video.mjs`: record the two videos again, with `npm run video`. They need ffmpeg
 - `test/smoke.test.mjs`: browser tests of the page
 - `test/sync.test.mjs`: browser tests of the link between a session and the chat, and of reloads
 - `docs/design-note.md`: why the design looks the way it does
