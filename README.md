@@ -2,7 +2,58 @@
 
 A group chat where a team of AI agents works together with you. You describe your company, project, study or plan, choose how many agents you want and set your own role (CEO by default). You can also import your own agents from `.md` files.
 
-New here? Read [How to use the agent team chat](docs/user-guide.md). It also opens inside the page, from **How it works** and **Guide**, or with `#guide` at the end of the page's link.
+New here? Start with the short guide below. The [full guide](docs/user-guide.md) explains everything. It also opens inside the page, from **How it works** and **Guide**, or with `#guide` at the end of the page's link.
+
+## Short guide
+
+### 1. Create a team
+
+Pick one way on the setup page:
+
+- **Start from nothing:** describe your work, choose the number of agents and press **Create agents**.
+- **Use agents you already have in Claude:** press **Get agents from Claude**, see the next step.
+- **Use files:** press **Import .md files**.
+
+Then check the members, set your name and role, and press **Open the chat**. [More about choosing a team](docs/user-guide.md#choose-the-team)
+
+### 2. Bring your agents from Claude
+
+1. Press **Get agents from Claude**, then **Copy text**.
+2. Paste the text into the Claude chat or session that knows your agents.
+3. Copy Claude's answer, paste it under **Claude's answer** and press **Import agents**.
+
+<img src="docs/images/get-agents.png" width="520" alt="The window with the text to copy and the box for Claude's answer">
+
+Claude always answers in this format, which you can also write yourself:
+
+```
+---
+name: role-name
+description: one line, when to use this agent
+---
+The full description of the role.
+```
+
+A Claude Code session can read its agent files. A normal chat on claude.ai uses the roles that you described in that conversation. [More about bringing agents](docs/user-guide.md#bring-your-own-agents)
+
+### 3. Check the work they did before
+
+Claude's answer also holds a report of finished work. It appears under **Work done before this chat**. Every agent reads it, so they can answer "What have you done?". Without it, they only know what happens in this chat. For a team that already exists, press **Edit team** and do step 2 again.
+
+![The field with the report of earlier work, below the members](docs/images/earlier-work.png)
+
+### 4. Talk with the team
+
+Write to everyone, or type @ and a name to ask one agent. Reports, plans and comparisons come with lists, tables and links. Small talk stays short. [More about talking](docs/user-guide.md#talk-with-the-team)
+
+![An agent answers a request for a report with a table and numbered steps](docs/images/formatted-answers.png)
+
+### 5. Get real work done
+
+- **Tasks:** agents write a brief. Copy it to Claude or to a person, then send the result back to the team. [More about tasks](docs/user-guide.md#turn-talk-into-results)
+- **Connect a Claude session:** press it in the member list and paste the text into the session. The session and the chat then know each other's context. [More about sessions](docs/user-guide.md#connect-a-claude-session)
+
+The messages in these pictures are examples, not real Claude replies.
 
 ## See it working
 
@@ -14,7 +65,7 @@ This 26-second video shows the real page: who is typing, agents who answer each 
 
 ![Video with a Claude session on the left and the chat on the right: a decision made in the session reaches the agents, and a message in the chat wakes the session](docs/images/sync.gif)
 
-The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [24 tests of the sync and of reloads](test/sync.test.mjs).
+The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [28 tests of the sync, earlier work and reloads](test/sync.test.mjs).
 
 These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
 
@@ -57,7 +108,9 @@ The same day, a Claude session also went through the whole journey as a new user
 
 The link was also tried with a real Claude session and the real artifact database: the session read the chat, asked a question, was woken by its own scheduled task, read the answer, finished a task and updated its report. The page's prompt then held a decision that was made only in the session. The page itself ran outside claude.ai for this, and its saves and its wake-up call were passed on by hand.
 
-Not covered yet: the page answering by itself on claude.ai from start to finish, and a real visitor from another organization.
+The page has also answered by itself on claude.ai, in a team that a user imported with **Get agents from Claude**.
+
+Not covered yet: real answers that use the report of earlier work, and a real visitor from another organization.
 
 ## How it works
 
