@@ -22,22 +22,33 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 12 browser tests: 12 passed, 0 failed.
+On 29 December 2026, `npm test` ran 38 browser tests: 38 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
 | Create a team, chat with it, and find it again after a reload | Passed |
+| Every teammate who gets work in one message answers | Passed |
+| When Claude fails, the page says so and **Continue** asks again | Passed |
 | Import agents from Markdown word for word | Passed |
 | A copied team comes back with its name, role, context, rules and members | Passed |
 | A pasted task result goes to the chat and the team answers | Passed |
 | A visitor who can't save to the database keeps the team in the browser | Passed |
-| A linked Claude session and the chat know each other's context | Passed |
 | Without a database, a pasted report reaches the agents | Passed |
 | A full browser says that the team is not saved | Passed |
 | The guide opens from the page and from a `#guide` link | Passed |
 | Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
+| From a session to the chat (12 tests): newest report in every prompt, long or odd reports, wrong times, questions that stay open, two sessions at once, finished tasks, disconnecting | Passed |
+| From the chat to a session (5 tests): only the named session is woken, a message for a session and an agent, a session that can't be woken, the text that connects a session | Passed |
+| A reload while agents answer (5 tests): the round goes on, nobody answers twice, another device offers **Continue** | Passed |
+| The notice and the buttons for this fit 360, 768 and 1440 px screens (3 tests) | Passed |
 
-Not covered yet: real Claude replies, the real artifact database, and a visitor from another organization.
+These tests use stand-in replies.
+
+The same day, a Claude session also went through the whole journey as a new user: create a team, chat, take a task, paste its result, reload, link a session, let the team answer it and write back to it. The session answered every prompt of the page by hand, with a simulated database and a simulated wake-up call. A second run did the main steps as a visitor who can't save to the database. This found one bug: when an agent gave work to two teammates, only one of them answered. It is fixed and has its own test.
+
+The link was also tried with a real Claude session and the real artifact database: the session read the chat, asked a question, was woken by its own scheduled task, read the answer, finished a task and updated its report. The page's prompt then held a decision that was made only in the session. The page itself ran outside claude.ai for this, and its saves and its wake-up call were passed on by hand.
+
+Not covered yet: the page answering by itself on claude.ai from start to finish, and a real visitor from another organization.
 
 ## How it works
 
@@ -66,7 +77,8 @@ The app is one web page, published as a Claude artifact. It has no server of its
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
 - `scripts/screenshots.mjs`: takes the pictures in `docs/images/` again, with `npm run screenshots`
 - `scripts/demo-video.mjs`: records the conversation video again, with `npm run video`. It needs ffmpeg
-- `test/smoke.test.mjs`: browser tests
+- `test/smoke.test.mjs`: browser tests of the page
+- `test/sync.test.mjs`: browser tests of the link between a session and the chat, and of reloads
 - `docs/design-note.md`: why the design looks the way it does
 
 ## Run it
