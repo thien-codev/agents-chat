@@ -22,7 +22,7 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 10 browser tests: 10 passed, 0 failed.
+On 29 December 2026, `npm test` ran 12 browser tests: 12 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
@@ -31,6 +31,8 @@ On 29 December 2026, `npm test` ran 10 browser tests: 10 passed, 0 failed.
 | A copied team comes back with its name, role, context, rules and members | Passed |
 | A pasted task result goes to the chat and the team answers | Passed |
 | A visitor who can't save to the database keeps the team in the browser | Passed |
+| A linked Claude session and the chat know each other's context | Passed |
+| Without a database, a pasted report reaches the agents | Passed |
 | A full browser says that the team is not saved | Passed |
 | The guide opens from the page and from a `#guide` link | Passed |
 | Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
@@ -46,6 +48,7 @@ The app is one web page, published as a Claude artifact. It has no server of its
 | Screen | Plain HTML, CSS and JavaScript |
 | Agents' replies | Claude, called from the page with the signed-in user's own usage |
 | Saved data | The artifact's database, or the browser's storage when the database can't be used |
+| Claude session link | Optional. A session reads the chat and keeps its report in the database. The page wakes it with a scheduled task that the session made for itself |
 | Real work | Optional. A team linked to a scheduled task can start a Claude Code job |
 
 - Agents reply only while the page is open.
@@ -87,4 +90,4 @@ Locally, the replies are fixed text and teams are saved in your browser. The tes
 
 ## Publish
 
-Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote". Only teams linked to a scheduled task need `mcp`, so leave it out of a new copy.
+Build, then publish `dist/index.html` as a new version of the existing artifact, so that its link and saved teams stay. The page uses these artifact capabilities: `sample`, `db`, `user`, and `mcp` with the tool `fire_trigger` of "Claude Code Remote". The page uses `mcp` to wake a linked Claude session and to start real work.

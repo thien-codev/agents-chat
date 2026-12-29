@@ -82,7 +82,7 @@ Agents can write plans, lists, emails, posts and other text directly in the chat
 
 ## Turn talk into results
 
-Agents only write. They can't open websites, send email, run code or change files. When the team agrees on work that must happen outside the chat, an agent writes a **task** with a full brief.
+Agents only write. They can't open websites, send email, run code or change files. A connected Claude session can, see **Connect a Claude session** below. When the team agrees on work that must happen outside the chat, an agent writes a **task** with a full brief.
 
 1. Open the task.
 2. Press **Copy brief**.
@@ -90,6 +90,27 @@ Agents only write. They can't open websites, send email, run code or change file
 4. When the work is done, open the task again, paste the result and press **Send result to the team**.
 
 The agent who wrote the task reads the result and answers in the chat.
+
+## Connect a Claude session
+
+A Claude session, such as one in [Claude Code on the web](https://claude.ai/code), can do the real work while your team talks. Connect them, and each knows what the other is doing.
+
+1. In the member list, press **Connect a Claude session**, then **Copy text**.
+2. Paste the text into the session. It finds this chat, reads it and connects itself.
+3. The session appears in the member list. Press it to read its latest report or to open it.
+
+### What each side knows
+
+- **The chat knows the session.** The session keeps a short report: goal, done, decisions, next steps. Every agent reads it before answering.
+- **The session knows the chat.** It reads new messages and tasks at the start of each turn, and writes its progress into the chat.
+- **You can write to it from here.** Type @ and its name, such as @claude-session. If the session could set up its own wake-up, your message starts it at once. If not, it reads your message on its next turn.
+- **It can ask the team.** When a session asks a question, press **Let the team answer**. The answer goes back to the session.
+
+The report is as fresh as the session's last update. The date is shown when you press the session. A session works with your own Claude limit, also after you close this page. To stop, press it and then **Disconnect**, and tell the session to disconnect too, so that it removes its wake-up.
+
+### If a live link is not possible
+
+A live link needs a team saved in your private area, and a session that has tools for artifacts. In other cases, open **Share context by hand** in the same window. **Copy team chat** gives you the text for any Claude chat. Later, paste that chat's report back, so every agent knows it.
 
 ## Set the team rules
 
@@ -124,14 +145,15 @@ The page has no price of its own. Every answer uses your own Claude account and 
 
 - One message to the team is one request for the short replies, plus one for each longer answer. A round holds at most 12 longer answers.
 - To use less, make a smaller team, mention one agent, or choose a lighter model.
-- Agents work only while the page is open. Nothing runs or uses your limit after you close it.
+- Agents work only while the page is open. Only a connected Claude session can go on after you close it.
 
 ## Privacy and safety
 
 - What you write is sent to Claude to get the answers, from your own account.
 - Never put passwords, card numbers or secret keys in the description or the chat.
 - Agents can be wrong. Check facts, numbers and anything about law, health or money before you act on it.
-- Agents can't merge, publish, send or spend. You do that yourself.
+- Agents can't merge, publish, send or spend. A connected Claude session follows the permissions you gave that session.
+- A connected session can read the whole chat of its team, and every agent reads its report. Keep secrets out of both.
 
 ## If something doesn't work
 
@@ -149,7 +171,7 @@ The page has no price of its own. Every answer uses your own Claude account and 
 The code is public on GitHub. With your own copy, your teams are saved in your Claude account and not only in one browser. Publishing from Claude Code needs a paid Claude plan. Give Claude Code this request:
 
 ```
-Clone https://github.com/thien-codev/agents-chat, run "npm run build", and publish dist/index.html as an artifact titled "Agent team chat". Declare these capabilities for it: {"sample": {}, "db": {}, "user": {}}. Then give me the link.
+Clone https://github.com/thien-codev/agents-chat, run "npm run build", and publish dist/index.html as an artifact titled "Agent team chat". Declare these capabilities for it: {"sample": {}, "db": {}, "user": {}, "mcp": {"servers": [{"server": "Claude Code Remote", "tools": ["fire_trigger"]}]}}. Then give me the link.
 ```
 
 The copy is private to you until you share it from the page's **Share** menu.

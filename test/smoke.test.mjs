@@ -135,6 +135,82 @@ test("a visitor who can't save to the database keeps the team in the browser", a
   assert.deepEqual(errors, []);
 });
 
+// A small database, a recorder of prompts and a recorder of connector calls, put over the stand-in
+const withDatabase = page => page.addInitScript(() => {
+  const docs = window.docs = JSON.parse(sessionStorage.docs || "{}"), watchers = new Set();
+  window.prompts = []; window.calls = [];
+  const kids = p => Object.keys(docs).filter(k => k.startsWith(p + "/") && !k.slice(p.length + 1).includes("/"))
+    .map(k => ({id: k.slice(p.length + 1), data: () => docs[k]}));
+  const changed = () => { sessionStorage.docs = JSON.stringify(docs); watchers.forEach(f => f()); };
+  window.write = (p, d) => { docs[p] = d; changed(); };
+  const list = p => ({orderBy: () => list(p), limit: () => list(p), get: async () => ({docs: kids(p)}),
+    onSnapshot: next => { const f = () => next({docs: kids(p), metadata: {fromCache: false}}); watchers.add(f); queueMicrotask(f); return () => watchers.delete(f); }});
+  const db = {collection: list, doc: p => ({set: async d => window.write(p, d), delete: async () => { delete docs[p]; changed(); }})};
+  const user = {id: async () => "u_1", can: async () => true};
+  const mcp = {callTool: async (...a) => { window.calls.push(a); }};
+  let real;
+  Object.defineProperty(window, "claude", {get: () => real, set: c => {
+    real = {use: async n => {
+      if (n !== "sample") return {db, user, mcp}[n] ?? null;
+      const s = await c.use(n), rec = (p, o) => { window.prompts.push(p); return s(p, o); };
+      return Object.assign(rec, {json: s.json});
+    }};
+  }});
+});
+
+test("a linked session and the chat know each other's context", async () => {
+  const {page, errors} = await open(1280, withDatabase);
+  await openTeamFile(page);
+  await page.click("#open");
+  await page.click(".mem.add");
+  const base = await page.evaluate(() => Object.keys(window.docs)[0]);
+  assert.match(await page.inputValue("#ctext"), new RegExp(`${base}/links/claude-session `));
+  await page.click("#dconn .end [data-x]");
+
+  // The session connects, reports and asks
+  const now = new Date().toISOString();
+  await page.evaluate(([base, now]) => {
+    window.write(`${base}/links/claude-session`, {title: "Exam app", url: "https://claude.ai/code/session_x", status: "working", context: "Login page is finished.", trigger: "trig_1", ts: now});
+    window.write(`${base}/messages/2`, {from: "claude-session", text: "Which topic is first?", ts: now, kind: "session", ask: true});
+  }, [base, now]);
+  await page.locator(".mem.ses").waitFor();
+  await page.click("#answer");
+  await page.getByText("Stand-in line from planner.").waitFor();
+  await page.waitForFunction(() => window.calls.length === 1);
+  const prompt = await page.evaluate(() => window.prompts[0]);
+  assert.match(prompt, /Login page is finished\./);
+  assert.match(prompt, /claude-session \[Claude session\]: Which topic is first\?/);
+
+  // The user writes to the session only: it is woken and the team stays quiet
+  const asked = await page.evaluate(() => window.prompts.length);
+  await page.fill("#t", "@claude-session start with grammar");
+  await page.press("#t", "Enter");
+  await page.waitForFunction(() => window.calls.length === 2);
+  const [server, tool, input] = await page.evaluate(() => window.calls[1]);
+  assert.deepEqual([server, tool, input.trigger_id], ["Claude Code Remote", "fire_trigger", "trig_1"]);
+  assert.match(input.text, /start with grammar/);
+  assert.equal(await page.evaluate(() => window.prompts.length), asked);
+
+  await page.click(".mem.ses");
+  assert.match(await page.textContent("#lc"), /Login page is finished/);
+  await page.click("#ldrop");
+  await page.locator(".mem.ses").waitFor({state: "detached"});
+  assert.deepEqual(errors, []);
+});
+
+test("without a database, a pasted report reaches the agents", async () => {
+  const {page, errors} = await open();
+  await openTeamFile(page);
+  await page.click("#open");
+  await page.click(".mem.add");
+  assert.ok(await page.locator("#cauto").isHidden());
+  await page.fill("#cpaste", "The CV is finished.");
+  await page.click("#csave");
+  await page.locator(".mem.ses").click();
+  assert.match(await page.textContent("#lc"), /The CV is finished/);
+  assert.deepEqual(errors, []);
+});
+
 test("a full browser says that the team is not saved", async () => {
   const {page} = await open(1280, page => page.addInitScript(() => {
     Storage.prototype.setItem = () => { throw new Error("full"); };
