@@ -110,6 +110,19 @@ Short replies are plain sentences. Longer answers, such as reports, plans and co
 
 Agents only write. They can't open websites, send email, run code or change files. A connected Claude session can, see **Connect a Claude session** below. When the team agrees on work that must happen outside the chat, an agent writes a **task** with a full brief.
 
+### Let Claude do the work, such as a pull request
+
+You need a connected Claude session, see the next section. For code, the session must have your GitHub repository.
+
+1. Ask in the chat, for example "Fix the login button and create a pull request". An agent writes the task.
+2. Press **Start the work** above the message box, or open the task in the list. Read the brief.
+3. Press **Give to claude-session**. This is your go-ahead for what the brief says.
+4. The session does the work, reports in the chat and puts the link in the task.
+
+If no session is connected yet, the same window has the button **Connect a Claude session**. To skip the brief, write to the session yourself, for example "@claude-session create a pull request for the new login page". Merging stays with you, unless you ask the session to merge.
+
+### Do it by hand
+
 1. Open the task.
 2. Press **Copy brief**.
 3. Paste it into [a new Claude chat](https://claude.ai/new), into [Claude Code](https://claude.ai/code) for work on code, or send it to a person.
@@ -122,8 +135,9 @@ The agent who wrote the task reads the result and answers in the chat.
 A Claude session, such as one in [Claude Code on the web](https://claude.ai/code), can do the real work while your team talks. Connect them, and each knows what the other is doing.
 
 1. In the member list, press **Connect a Claude session**, then **Copy text**.
-2. Paste the text into the session. It finds this chat, reads it and connects itself.
-3. The session appears in the member list. Press it to read its latest report or to open it.
+2. Open a session in [Claude Code](https://claude.ai/code). For work on code, choose your GitHub repository there.
+3. Paste the text into the session. It finds this chat, reads it and connects itself.
+4. The session appears in the member list. Press it to read its latest report or to open it.
 
 ### What each side knows
 
