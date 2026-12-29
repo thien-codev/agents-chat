@@ -80,6 +80,48 @@ test("import agents from Markdown word for word", async () => {
   assert.deepEqual(errors, []);
 });
 
+const ANSWER = `I found 2 agents in .claude/agents.
+
+\`\`\`\`markdown
+---
+name: planner
+description: Plans the week
+---
+Plans the week word for word.
+
+\`\`\`
+npm test
+\`\`\`
+
+---
+name: checker
+description: Checks the plan
+tools: Read, Bash
+---
+Checks the plan.
+=== end of agents ===
+\`\`\`\`
+
+Do you want me to change anything?`;
+for (const [kind, answer] of [["whole answer", ANSWER], ["code block only", ANSWER.split("````")[1].replace("markdown\n", "")], ["answer without its code block", ANSWER.replaceAll("````markdown\n", "").replaceAll("````", "")]]) {
+  test(`agents come over from Claude: ${kind}`, async () => {
+    const {page, errors} = await open(360);
+    await page.evaluate(() => { navigator.clipboard.writeText = async x => { window.copied = x; }; });
+    await page.click("#getb");
+    await page.click("#gcopy");
+    const asked = await page.evaluate(() => window.copied);
+    for (const part of [".claude/agents", "Do not invent agents", "name: role-name", "=== end of agents ==="]) assert.ok(asked.includes(part), part);
+    await noSidewaysScroll(page);
+    await page.fill("#gpaste", answer);
+    await page.click("#gread");
+    await page.locator("#ags .ag").nth(1).waitFor();
+    assert.deepEqual(await page.locator("#ags textarea").evaluateAll(a => a.map(x => x.value)),
+      ["Plans the week\n\nPlans the week word for word.\n\n```\nnpm test\n```", "Checks the plan\n\nChecks the plan."]);
+    assert.match(await page.textContent("#istate"), /Imported 2 agents\./);
+    assert.deepEqual(errors, []);
+  });
+}
+
 test("a copied team comes back with its name, role, context, rules and members", async () => {
   const {page, errors} = await open();
   await page.evaluate(() => { navigator.clipboard.writeText = async x => { window.copied = x; }; });

@@ -28,7 +28,7 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 40 browser tests: 40 passed, 0 failed.
+On 29 December 2026, `npm test` ran 43 browser tests: 43 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
@@ -36,6 +36,7 @@ On 29 December 2026, `npm test` ran 40 browser tests: 40 passed, 0 failed.
 | Every teammate who gets work in one message answers | Passed |
 | When Claude fails, the page says so and **Continue** asks again | Passed |
 | Import agents from Markdown word for word | Passed |
+| Agents come over from a Claude chat or session, in three ways of copying the answer (3 tests) | Passed |
 | A copied team comes back with its name, role, context, rules and members | Passed |
 | A pasted task result goes to the chat and the team answers | Passed |
 | A visitor who can't save to the database keeps the team in the browser | Passed |

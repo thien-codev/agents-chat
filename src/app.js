@@ -194,7 +194,36 @@ $("file").onchange=async()=>{const f=[...$("file").files];if(f.length)await read
 $("imp").ondragover=e=>{e.preventDefault();$("imp").classList.add("over")};$("imp").ondragleave=()=>$("imp").classList.remove("over");
 $("imp").ondrop=e=>{e.preventDefault();$("imp").classList.remove("over");if(e.dataTransfer.files.length)readFiles(e.dataTransfer.files)};
 $("pasteb").onclick=()=>{const b=$("pastebox");b.hidden=!b.hidden;if(!b.hidden)$("paste").focus()};
-$("pastego").onclick=()=>importTexts([{name:"your text",text:$("paste").value}]);
+$("pastego").onclick=()=>importTexts([{name:"your text",text:answerText($("paste").value)}]);
+/* A fixed text that asks any Claude chat or session for its agents, in the format that front() reads */
+const END="=== end of agents ===",ASKFOR=`Give me all the agents you know from here, so that I can import them into my team chat.
+
+WHERE TO LOOK
+1. If you can open files: every .md file in .claude/agents of this project and in ~/.claude/agents. Copy the name and the text word for word.
+2. Roles, agents or team members that we described in this conversation. Use our own words.
+If you find none, say so and stop. Do not invent agents.
+
+HOW TO ANSWER
+First one line: how many agents you found, and where.
+Then one code block, with four backticks as its fence, that holds every agent in exactly this format, one after another:
+
+---
+name: role-name-in-lowercase-with-hyphens
+description: one line, when to use this agent
+---
+The full description: what it does, what it owns, its rules, and what it hands over to whom.
+
+After the last agent, still inside the code block, write this line:
+${END}
+
+Leave out passwords, keys and other secrets. Each description can hold 8,000 characters.`;
+/* Claude's answer without the words around the agents */
+const answerText=x=>{const blocks=[...x.matchAll(/^(`{3,}|~{3,})[^\n]*\n(\s*---[ \t]*\r?\nname:[\s\S]*?)\r?\n\1[ \t]*\r?$/gm)].map(m=>m[2]),end=x.indexOf(END);
+  if(blocks.length)return blocks.map(b=>b.split(END)[0].trim()).join("\n\n");if(end<0)return x;
+  const y=x.slice(0,end).replace(/\s+$/,""),i=y.search(/^---[ \t]*\r?\nname:/m);return i<0?y:y.slice(i)};
+$("getb").onclick=()=>{$("gtext").value=ASKFOR;$("gnote").textContent="";$("dget").showModal();$("gtext").setSelectionRange(0,0);$("gtext").scrollTop=0;$("gcopy").focus()};
+$("gcopy").onclick=()=>copy(ASKFOR,()=>{$("gnote").textContent="Copied. Paste it into your Claude chat."},()=>{$("gtext").select();$("gnote").textContent="The browser blocked copying. Copy the selected text yourself."});
+$("gread").onclick=async()=>{const x=$("gpaste").value;if(!x.trim()){$("gpaste").focus();return}$("dget").close();const n=draft.length;await importTexts([{name:"Claude's answer",text:answerText(x)}]);if(draft.length>n)$("gpaste").value=""};
 $("impstop").onclick=$("chkstop").onclick=()=>actl?.abort();
 
 /* Check and strengthen descriptions */

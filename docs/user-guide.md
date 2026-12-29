@@ -57,6 +57,21 @@ Agents fit their answers to your role. A CEO gets results and decisions. An engi
 
 ## Bring your own agents
 
+### Ask Claude for the agents you already have
+
+Use this for agents in Claude Code, or for roles that you described in a Claude chat.
+
+1. On the setup page, press **Get agents from Claude**, then **Copy text**. In a chat that is already open, press **New team** first.
+2. Paste the text into the Claude chat or session that knows your agents, and send it.
+3. Claude says how many agents it found and writes them in the right format. Copy the answer.
+4. Paste it under **Claude's answer** and press **Import agents**.
+
+The text is always the same, so you get the same format each time. A session in Claude Code can read its agent files. A normal chat on claude.ai has no agent files, so there Claude uses the roles that you described in that conversation. If there are none, it says so.
+
+Agents bring their name and description. They don't bring their tools, because agents in this chat talk and write tasks. For real work, connect a Claude session.
+
+### Import files
+
 If you already have agents in Markdown files, press **Import .md files**, or press **Paste text**. Files that start with a name are kept word for word:
 
 ```
@@ -68,6 +83,8 @@ You plan a menu for each week. You check the season, the cost and what sold last
 ```
 
 One file can hold one agent or many. If a file has no such header, Claude finds where each agent starts and ends. It does not rewrite your text. One description can hold 8,000 characters.
+
+To make an agent yourself, write it in the format above. `name` is the role in lowercase letters with hyphens. `description` is one line. Under the second `---` comes the full text: what the agent does, what it owns, its rules, and what it hands over to whom. You can add `model: ` with a full model name, such as `claude-opus-5-6`.
 
 ## Talk with the team
 
