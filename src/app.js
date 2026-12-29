@@ -252,7 +252,7 @@ function openTeam(id){
   menu(false);$("setup").hidden=true;$("app").hidden=false;say("");drawTeam();draw(true);drawTasks();
   const bad=()=>say("Messages could not be loaded. Reload the page.",1);
   let first=true;again=null;
-  unsubs=[S.watch("teams/"+id+"/messages",(a,cached)=>{const old=msgs,was=new Set(old.map(m=>m.id));msgs=byTime(a.map(m=>({...m,text:flat(m.text)})));if(!first&&!cached)onTime(id,old,was);draw();
+  unsubs=[S.watch("teams/"+id+"/messages",(a,cached)=>{const old=msgs,was=new Set(old.map(m=>m.id));msgs=byTime(a.map(m=>({...m,text:flat(m.text)})));if(!cached)onTime(id,old,was);draw();
     if(first&&!cached){first=false;pickUp(id)}else if(again&&!waiting()){again=null;$("more").hidden=!resume;say("")}},bad),S.watch("teams/"+id+"/tasks",a=>{tasks=byId(a);drawTasks()},()=>{}),S.watch("teams/"+id+"/links",a=>{links=byId(a.map(k=>({...k,title:flat(k.title),context:flat(k.context)})));drawTeam();draw()},()=>{})];
   code=null;if(team().work)unsubs.push(S.watch("teams/"+id+"/code",a=>{const f=a.flatMap(d=>Array.isArray(d.files)?d.files:[]);code=f.length?{branch:a[0].branch,commit:a[0].commit,at:a[0].at,files:f}:null},()=>{}));
 }
@@ -280,7 +280,7 @@ function draw(force){const L=$("list"),end=force||atEnd,t=team();if(!t)return;
   if(typers.childElementCount)out.push(typers);
   const q=openAsks().length;$("answer").hidden=!q||!!running;$("answer").textContent=q>1?`Let the team answer (${q})`:"Let the team answer";L.replaceChildren(...out);if(end){L.scrollTop=L.scrollHeight;atEnd=true}}
 /* A session can write a wrong time by mistake. Then its message would stay hidden above, or under everything written later */
-function onTime(id,old,was){const now=Date.now(),last=old.length?at(old.at(-1)):0;for(const m of msgs)if(m.kind==="session"&&!was.has(m.id)&&(at(m)>now+6e4||at(m)<last-6e4)){m.ts=new Date().toISOString();S.set(`teams/${id}/messages/${m.id}`,strip(m)).catch(()=>{})}byTime(msgs)}
+function onTime(id,old,was){const now=Date.now(),last=old.length?at(old.at(-1)):0;for(const m of msgs)if(m.kind==="session"&&!was.has(m.id)&&(at(m)>now+1e3||at(m)<last-6e4)){m.ts=new Date().toISOString();S.set(`teams/${id}/messages/${m.id}`,strip(m)).catch(()=>{})}byTime(msgs)}
 /* A reload, a new version of the page or another team stops a round. This tab remembers who still had to speak, and goes on when the team opens again */
 let again=null;
 const pend=(id,v)=>{const k="atc-run-"+id;try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k));v?sessionStorage.setItem(k,JSON.stringify(v)):sessionStorage.removeItem(k)}catch{}return null};
@@ -469,7 +469,7 @@ Members:
 ${t.members.map(m=>`- ${m.handle}: ${m.does.replace(/\s+/g," ").slice(0,500)}`).join("\n")}
 
 Tasks so far:
-${tasks.slice(-6).map(k=>`- ${k.title}: ${ST[k.status]||"Open"}${k.result?". Result: "+clip(k.result,400):""}`).join("\n")||"none"}
+${tasks.slice(-6).map(k=>`- ${k.title}: ${ST[k.status]||"Open"}${k.result?". Result: "+clip(k.result,1500):""}`).join("\n")||"none"}
 
 ${sessions(1500)}Chat, oldest first:
 <chat>
@@ -538,7 +538,7 @@ async function run(q,fresh,asks=null){
     busy.delete(who);if(!live())return;
     const text=typeof r?.say==="string"?r.say.trim():"",hs=t.members.map(m=>m.handle),next=[...new Set([r?.next].flat())].filter(h=>hs.includes(h)&&h!==who).slice(0,3);untype(who);
     if(!text)return;
-    sent++;told||=!!asks;await post(id,who,text,next[0]||toWhom,{...(mname(by)?{model:by}:{}),...(read.size?{read:[...read].slice(0,20)}:{})});
+    sent++;told||=!!asks;await post(id,who,text,next[0]||(text.startsWith(t.me.name)?t.me.name:toWhom),{...(mname(by)?{model:by}:{}),...(read.size?{read:[...read].slice(0,20)}:{})});
     if(r.task&&typeof r.task.title==="string"&&!made){made=true;const[ts,k]=stamp();await S.set(`teams/${id}/tasks/${k}`,{title:r.task.title.slice(0,90),brief:String(r.task.brief||r.task.title).slice(0,8000),by:who,status:t.work?"queued":"open",...(t.work?{work:true}:{}),ts});if(t.work){started=true;const x=await fire(id,k);if(x){msg=x;bad=1}}}
     if(live()&&!started&&!halt)for(const h of next)if(!q.some(x=>x.who===h)&&!busy.has(h))q.push({who:h,must:true})};
   try{

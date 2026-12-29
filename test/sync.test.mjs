@@ -162,10 +162,10 @@ test("when the team can't answer, the question stays and the session is not woke
 
 test("a task that a session finished reaches every agent", async () => {
   const c = await chat();
-  await c.write("tasks/1", {title: "Book a room", brief: "Find a room.", by: "checker", status: "done", result: "Room 5 is booked.", ts: iso()});
+  await c.write("tasks/1", {title: "Book a room", brief: "Find a room.", by: "checker", status: "done", result: `Room 5 is booked. ${"Seats and screens are checked. ".repeat(30)}The key is at the desk.`, ts: iso()});
   await c.page.getByText("1 done").first().waitFor();
   await c.round("What is left?");
-  assert.ok((await c.prompts()).every(p => /Book a room: done\. Result: Room 5 is booked\./i.test(p)));
+  assert.ok((await c.prompts()).every(p => /Book a room: done\. Result: Room 5 is booked\..*The key is at the desk\./i.test(p) && !p.includes("characters left out")));
   c.done();
 });
 
@@ -179,6 +179,26 @@ test("a disconnected session is out of the prompts and its question is gone", as
   assert.ok(await c.page.locator("#answer").isHidden());
   await c.round("hello team");
   assert.ok((await c.prompts()).every(p => !p.includes("Report of claude-session.")));
+  c.done();
+});
+
+test("an answer stays below a question whose time is a few seconds ahead", async () => {
+  const c = await chat();
+  await c.say("Which topic is first?", {ask: true, ts: iso(13000)});
+  await c.page.reload();
+  await c.page.click("#answer");
+  await c.page.waitForFunction(() => window.calls.length === 1);
+  assert.equal((await c.texts())[0], "Which topic is first?");
+  c.done();
+});
+
+test("an agent who asks the user in the answer to a session writes to the user", async () => {
+  const c = await chat();
+  await c.page.evaluate(() => { window.reply = p => p.startsWith('You are "planner"') ? JSON.stringify({say: "You, which topic do you want?", next: [], task: null}) : undefined; });
+  await c.say("Which topic is first?", {ask: true});
+  await c.page.click("#answer");
+  await c.page.waitForFunction(() => window.calls.length === 1);
+  assert.equal((await c.saved()).find(m => m.text.startsWith("You, which")).to, "You");
   c.done();
 });
 

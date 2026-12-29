@@ -14,7 +14,7 @@ This 26-second video shows the real page: who is typing, agents who answer each 
 
 ![Video with a Claude session on the left and the chat on the right: a decision made in the session reaches the agents, and a message in the chat wakes the session](docs/images/sync.gif)
 
-The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [22 tests of the sync and of reloads](test/sync.test.mjs).
+The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [24 tests of the sync and of reloads](test/sync.test.mjs).
 
 These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
 
@@ -28,7 +28,7 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 38 browser tests: 38 passed, 0 failed.
+On 29 December 2026, `npm test` ran 40 browser tests: 40 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
@@ -43,7 +43,7 @@ On 29 December 2026, `npm test` ran 38 browser tests: 38 passed, 0 failed.
 | A full browser says that the team is not saved | Passed |
 | The guide opens from the page and from a `#guide` link | Passed |
 | Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
-| From a session to the chat (12 tests): newest report in every prompt, long or odd reports, wrong times, questions that stay open, two sessions at once, finished tasks, disconnecting | Passed |
+| From a session to the chat (14 tests): newest report in every prompt, long or odd reports, wrong times, questions that stay open, two sessions at once, finished tasks, disconnecting | Passed |
 | From the chat to a session (5 tests): only the named session is woken, a message for a session and an agent, a session that can't be woken, the text that connects a session | Passed |
 | A reload while agents answer (5 tests): the round goes on, nobody answers twice, another device offers **Continue** | Passed |
 | The notice and the buttons for this fit 360, 768 and 1440 px screens (3 tests) | Passed |
