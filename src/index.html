@@ -21,7 +21,8 @@
    <div class="row" style="margin-bottom:14px"><button id="check">Check descriptions</button><button id="fixall" hidden>Strengthen those with gaps</button><button id="chkstop" hidden>Stop</button><button id="copymd">Copy team</button><span id="cstate" class="mut" role="status"></span></div>
    <div id="ags"></div>
    <div class="row" style="margin-top:14px"><button id="addag">Add member</button><button id="del" class="quiet" hidden>Delete team</button></div>
-   <div class="f" id="rulebox" style="margin-top:34px"><label for="rules">Team rules</label><div class="mut" id="ruleh">Every agent follows these, also agents you add later.</div><textarea id="rules" rows="9" maxlength="6000" aria-describedby="ruleh"></textarea><div class="row"><button id="rulesdef">Use the standard rules</button></div></div>
+   <div class="f" style="margin-top:34px"><label for="past">Work done before this chat</label><textarea id="past" rows="6" maxlength="8000" aria-describedby="pasth" placeholder="What your agents already made, with links, and what you decided"></textarea><div class="mut" id="pasth">Every agent reads this. Without it, they only know what happens in this chat.</div></div>
+  <div class="f" id="rulebox" style="margin-top:34px"><label for="rules">Team rules</label><div class="mut" id="ruleh">Every agent follows these, also agents you add later.</div><textarea id="rules" rows="9" maxlength="6000" aria-describedby="ruleh"></textarea><div class="row"><button id="rulesdef">Use the standard rules</button></div></div>
   </div>
   <div id="foot"><p id="rstate" class="bad" role="status"></p><button id="back" hidden>Back to chat</button><button class="go" id="open">Open the chat</button></div>
  </div>
@@ -40,7 +41,7 @@
 <dialog id="dtask"><h3 id="kn"></h3><p id="kb" class="txt"></p><p id="kres" class="txt" hidden></p><p id="khow" class="mut">Agents can't do this inside the chat. Copy the brief and give it to <a href="https://claude.ai/new" target="_blank" rel="noopener">a new Claude chat</a>, to <a href="https://claude.ai/code" target="_blank" rel="noopener">Claude Code</a> for work on code, or to a person. Then paste the result here and send it to the team.</p><label id="krl" for="kr">Result</label><textarea id="kr" rows="4" maxlength="6000"></textarea><div class="row end"><button data-x>Close</button><a id="klink" target="_blank" rel="noopener" hidden>Open the result</a><button id="kcopy">Copy brief</button><button class="go" id="kstart" hidden>Start work</button><button class="go" id="kdone">Mark done</button></div></dialog>
 <dialog id="dget"><h3>Get agents from Claude</h3>
 <p class="mut">For agents you already use in Claude Code, or roles you described in a Claude chat.</p>
-<ol><li>Copy this text. It asks Claude for your agents in the right format.</li><li>Paste it into that Claude chat or session, and send it.</li><li>Copy Claude's answer and paste it below.</li></ol>
+<ol><li>Copy this text. It asks Claude for your agents and the work they have done.</li><li>Paste it into that Claude chat or session, and send it.</li><li>Copy Claude's answer and paste it below.</li></ol>
 <textarea id="gtext" rows="7" readonly aria-label="Text that asks Claude for your agents"></textarea><div class="row"><button id="gcopy">Copy text</button><span id="gnote" class="mut" role="status"></span></div>
 <label for="gpaste">Claude's answer</label><textarea id="gpaste" rows="6" placeholder="---&#10;name: menu-planner&#10;description: Plans the weekly menu&#10;---&#10;You plan a menu for each week."></textarea><div class="row end"><button data-x>Close</button><button class="go" id="gread">Import agents</button></div></dialog>
 <dialog id="dconn"><h3>Connect a Claude session</h3>

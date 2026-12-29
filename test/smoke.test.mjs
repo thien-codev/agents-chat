@@ -99,6 +99,8 @@ description: Checks the plan
 tools: Read, Bash
 ---
 Checks the plan.
+=== work so far ===
+Done: planner made the week plan, version 2.
 === end of agents ===
 \`\`\`\`
 
@@ -117,7 +119,8 @@ for (const [kind, answer] of [["whole answer", ANSWER], ["code block only", ANSW
     await page.locator("#ags .ag").nth(1).waitFor();
     assert.deepEqual(await page.locator("#ags textarea").evaluateAll(a => a.map(x => x.value)),
       ["Plans the week\n\nPlans the week word for word.\n\n```\nnpm test\n```", "Checks the plan\n\nChecks the plan."]);
-    assert.match(await page.textContent("#istate"), /Imported 2 agents\./);
+    assert.match(await page.textContent("#istate"), /Imported 2 agents\. The report/);
+    assert.equal(await page.inputValue("#past"), "Done: planner made the week plan, version 2.");
     assert.deepEqual(errors, []);
   });
 }

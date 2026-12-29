@@ -63,12 +63,16 @@ Use this for agents in Claude Code, or for roles that you described in a Claude 
 
 1. On the setup page, press **Get agents from Claude**, then **Copy text**. In a chat that is already open, press **New team** first.
 2. Paste the text into the Claude chat or session that knows your agents, and send it.
-3. Claude says how many agents it found and writes them in the right format. Copy the answer.
+3. Claude says how many agents it found and writes them in the right format, with a report of the work they have done. Copy the answer.
 4. Paste it under **Claude's answer** and press **Import agents**.
 
 The text is always the same, so you get the same format each time. A session in Claude Code can read its agent files. A normal chat on claude.ai has no agent files, so there Claude uses the roles that you described in that conversation. If there are none, it says so.
 
-Agents bring their name and description. They don't bring their tools, because agents in this chat talk and write tasks. For real work, connect a Claude session.
+The report appears under **Work done before this chat**. Check it, and change it if something is missing. Every agent reads it, so when you ask "What have you done?", they can answer with the real results and links. Agents don't watch the other Claude chat. For work that goes on there, connect it as a Claude session.
+
+If your team is already in this chat, press **Edit team** and do the same steps. Agents with the same name are updated, not doubled. You can also type the report yourself.
+
+Agents bring their name, description and this report. They don't bring their tools, because agents in this chat talk and write tasks. For real work, connect a Claude session.
 
 ### Import files
 

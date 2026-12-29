@@ -343,3 +343,38 @@ for (const width of [360, 768, 1440]) {
     c.done();
   });
 }
+
+/* Work that agents did before the chat */
+
+test("agents know the work they did before the chat, and it can be changed", async () => {
+  const {page, errors} = await open(1280, withDatabase);
+  await page.click("#getb");
+  await page.fill("#gpaste", `One agent.\n\n---\nname: animator\ndescription: Makes videos\n---\nMakes videos.\n\n---\nname: critic\ndescription: Compares\n---\nCompares videos.\n=== work so far ===\nDone: animator made video B, https://example.com/b\n=== end of agents ===`);
+  await page.click("#gread");
+  await page.locator("#ags .ag").nth(1).waitFor();
+  await page.click("#open");
+  await page.locator(".mem.ses").waitFor();
+  const ask = async () => {
+    const n = await page.evaluate(() => window.prompts.length);
+    await page.fill("#t", "report what you have done");
+    await page.press("#t", "Enter");
+    await page.waitForFunction(() => document.querySelector("#f").dataset.busy);
+    await page.waitForFunction(() => !document.querySelector("#f").dataset.busy, null, {timeout: 25000});
+    return page.evaluate(k => window.prompts.slice(k), n);
+  };
+  const first = await ask();
+  assert.ok(first.length);
+  for (const p of first) { assert.match(p, /animator made video B, https:\/\/example\.com\/b/); assert.doesNotMatch(p, /has no report of work done elsewhere/); }
+  await page.click("#edit");
+  assert.match(await page.inputValue("#past"), /video B/);
+  await page.fill("#past", "Done: animator made video C.");
+  await page.click("#open");
+  await page.waitForFunction(() => Object.values(window.docs).some(d => /video C/.test(d.context)));
+  assert.ok((await ask()).every(p => p.includes("video C") && !p.includes("video B")));
+  await page.click("#edit");
+  await page.fill("#past", "");
+  await page.click("#open");
+  await page.locator(".mem.ses").waitFor({state: "detached"});
+  for (const p of await ask()) assert.match(p, /never say that nothing was done/);
+  assert.deepEqual(errors, []);
+});
