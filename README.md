@@ -50,7 +50,8 @@ Write to everyone, or type @ and a name to ask one agent. Reports, plans and com
 
 ### 5. Get real work done
 
-- **Tasks:** agents write a brief. Copy it to Claude or to a person, then send the result back to the team. [More about tasks](docs/user-guide.md#turn-talk-into-results)
+- **Pull requests and other real work:** connect a Claude Code session that has your GitHub repository. Then ask in the chat, for example "Fix the login button and create a pull request". An agent writes the task. Press **Start the work**, read the brief and give it to the session. It reports back with the link. [More about real work](docs/user-guide.md#let-claude-do-the-work-such-as-a-pull-request)
+- **Tasks by hand:** agents write a brief. Copy it to Claude or to a person, then send the result back to the team. [More about tasks](docs/user-guide.md#turn-talk-into-results)
 - **Connect a Claude session:** press it in the member list and paste the text into the session. The session and the chat then know each other's context. [More about sessions](docs/user-guide.md#connect-a-claude-session)
 
 The messages in these pictures are examples, not real Claude replies.
@@ -65,7 +66,7 @@ This 26-second video shows the real page: who is typing, agents who answer each 
 
 ![Video with a Claude session on the left and the chat on the right: a decision made in the session reaches the agents, and a message in the chat wakes the session](docs/images/sync.gif)
 
-The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [28 tests of the sync, earlier work and reloads](test/sync.test.mjs).
+The session is on the left, the chat on the right. A decision made only in the session reaches the agents, and their answers, a task and a change made in the chat reach the session. The page, the call that wakes the session and the text copied from the agent's prompt are real. What the session and the agents say is an example written for the video, and the database is a small one in the browser. [Watch it sharper as MP4](docs/images/sync.mp4), or read the [32 tests of the sync, earlier work and reloads](test/sync.test.mjs).
 
 These pictures also come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
 
@@ -79,7 +80,7 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 47 browser tests: 47 passed, 0 failed.
+On 29 December 2026, `npm test` ran 51 browser tests: 51 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
@@ -99,6 +100,7 @@ On 29 December 2026, `npm test` ran 47 browser tests: 47 passed, 0 failed.
 | Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
 | From a session to the chat (14 tests): newest report in every prompt, long or odd reports, wrong times, questions that stay open, two sessions at once, finished tasks, disconnecting | Passed |
 | From the chat to a session (5 tests): only the named session is woken, a message for a session and an agent, a session that can't be woken, the text that connects a session | Passed |
+| Give a task to a connected session and get its result and link back, or connect a session first, at 360, 768 and 1440 px (4 tests) | Passed |
 | A reload while agents answer (5 tests): the round goes on, nobody answers twice, another device offers **Continue** | Passed |
 | The notice and the buttons for this fit 360, 768 and 1440 px screens (3 tests) | Passed |
 
@@ -125,7 +127,7 @@ The app is one web page, published as a Claude artifact. It has no server of its
 | Real work | Optional. A team linked to a scheduled task can start a Claude Code job |
 
 - Agents reply only while the page is open.
-- A team without a linked scheduled task can only write text and task briefs. The user takes a brief to Claude or a person and sends the result back to the team.
+- Agents only write text and task briefs. Real work needs a connected Claude session, or a linked scheduled task. Without one, the user takes a brief to Claude or a person and sends the result back to the team.
 - People from outside the owner's organization can't save to the database, so their teams stay in their own browser. **Copy team** gives them a text they can keep, move or share.
 
 ## Files

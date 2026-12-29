@@ -2,7 +2,7 @@
 // The test plays the session: it writes to the database what a session would write.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {open, openTeamFile, withDatabase} from "./page.mjs";
+import {noSidewaysScroll, open, openTeamFile, withDatabase} from "./page.mjs";
 
 const iso = (shift = 0) => new Date(Date.now() + shift).toISOString();
 async function chat({sessions = ["claude-session"]} = {}) {
@@ -378,3 +378,53 @@ test("agents know the work they did before the chat, and it can be changed", asy
   for (const p of await ask()) assert.match(p, /never say that nothing was done/);
   assert.deepEqual(errors, []);
 });
+
+/* Real work: a task goes to a session, and the result comes back */
+
+const taskReply = page => page.evaluate(() => {
+  window.reply = p => p.startsWith("This is a busy") || window.prompts.length > 2 ? undefined :
+    JSON.stringify({say: "The task is ready.", next: [], task: {title: "Fix the login button", brief: "Repository: example/app. Fix it and open a pull request."}});
+});
+test("a task goes to the connected session, and its pull request comes back", async () => {
+  const c = await chat(), p = c.page;
+  await taskReply(p);
+  await c.round("Fix the login button and create a pull request");
+  assert.ok((await c.prompts()).some(x => x.includes("one is connected (claude-session)")));
+  assert.equal((await c.calls()).length, 0, "nothing starts before the user says so");
+  await p.click("#begin");
+  assert.match(await p.textContent("#kb"), /open a pull request/);
+  await p.click("#kgive button");
+  await p.waitForFunction(() => window.calls.length === 1);
+  const [call] = await c.calls();
+  assert.equal(call.trigger_id, "trig_claude-session");
+  const id = await p.evaluate(b => Object.keys(window.docs).find(k => k.startsWith(b + "/tasks/")), c.base);
+  assert.ok(call.text.includes(id) && call.text.includes("You have my go-ahead"));
+  const task = await p.evaluate(k => window.docs[k], id);
+  assert.deepEqual([task.status, task.session], ["given", "claude-session"]);
+  const mine = (await c.saved()).filter(m => m.human).at(-1);
+  assert.equal(mine.to, "claude-session");
+  assert.ok(await p.locator("#begin").isHidden());
+  await c.write(id.slice(c.base.length + 1), {...task, status: "done", result: "Pull request 12 is open.", link: "https://example.com/pull/12"});
+  await p.locator("#tl .task.done").click();
+  assert.equal(await p.getAttribute("#klink", "href"), "https://example.com/pull/12");
+  assert.ok(await p.locator("#kses").isHidden());
+  await p.locator("#dtask [data-x]").click();
+  await c.round("What came out?");
+  assert.ok((await c.prompts()).at(-1).includes("Pull request 12 is open."));
+  c.done();
+});
+for (const width of [360, 768, 1440]) {
+  test(`without a session, a task leads to connecting one at ${width} px`, async () => {
+    const c = await chat({sessions: []}), p = c.page;
+    await p.setViewportSize({width, height: 800});
+    await taskReply(p);
+    await c.round("Create a pull request");
+    await p.click("#begin");
+    assert.equal(await p.textContent("#kgive"), "Connect a Claude session");
+    await noSidewaysScroll(p);
+    await p.click("#kgive button");
+    assert.match(await p.inputValue("#ctext"), /opening a pull request/);
+    await noSidewaysScroll(p);
+    c.done();
+  });
+}
