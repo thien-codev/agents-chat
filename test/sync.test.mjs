@@ -162,10 +162,10 @@ test("when the team can't answer, the question stays and the session is not woke
 
 test("a task that a session finished reaches every agent", async () => {
   const c = await chat();
-  await c.write("tasks/1", {title: "Book a room", brief: "Find a room.", by: "checker", status: "done", result: "Room 5 is booked.", ts: iso()});
+  await c.write("tasks/1", {title: "Book a room", brief: "Find a room.", by: "checker", status: "done", result: `Room 5 is booked. ${"Seats and screens are checked. ".repeat(30)}The key is at the desk.`, ts: iso()});
   await c.page.getByText("1 done").first().waitFor();
   await c.round("What is left?");
-  assert.ok((await c.prompts()).every(p => /Book a room: done\. Result: Room 5 is booked\./i.test(p)));
+  assert.ok((await c.prompts()).every(p => /Book a room: done\. Result: Room 5 is booked\..*The key is at the desk\./i.test(p) && !p.includes("characters left out")));
   c.done();
 });
 
@@ -179,6 +179,26 @@ test("a disconnected session is out of the prompts and its question is gone", as
   assert.ok(await c.page.locator("#answer").isHidden());
   await c.round("hello team");
   assert.ok((await c.prompts()).every(p => !p.includes("Report of claude-session.")));
+  c.done();
+});
+
+test("an answer stays below a question whose time is a few seconds ahead", async () => {
+  const c = await chat();
+  await c.say("Which topic is first?", {ask: true, ts: iso(13000)});
+  await c.page.reload();
+  await c.page.click("#answer");
+  await c.page.waitForFunction(() => window.calls.length === 1);
+  assert.equal((await c.texts())[0], "Which topic is first?");
+  c.done();
+});
+
+test("an agent who asks the user in the answer to a session writes to the user", async () => {
+  const c = await chat();
+  await c.page.evaluate(() => { window.reply = p => p.startsWith('You are "planner"') ? JSON.stringify({say: "You, which topic do you want?", next: [], task: null}) : undefined; });
+  await c.say("Which topic is first?", {ask: true});
+  await c.page.click("#answer");
+  await c.page.waitForFunction(() => window.calls.length === 1);
+  assert.equal((await c.saved()).find(m => m.text.startsWith("You, which")).to, "You");
   c.done();
 });
 
@@ -323,3 +343,38 @@ for (const width of [360, 768, 1440]) {
     c.done();
   });
 }
+
+/* Work that agents did before the chat */
+
+test("agents know the work they did before the chat, and it can be changed", async () => {
+  const {page, errors} = await open(1280, withDatabase);
+  await page.click("#getb");
+  await page.fill("#gpaste", `One agent.\n\n---\nname: animator\ndescription: Makes videos\n---\nMakes videos.\n\n---\nname: critic\ndescription: Compares\n---\nCompares videos.\n=== work so far ===\nDone: animator made video B, https://example.com/b\n=== end of agents ===`);
+  await page.click("#gread");
+  await page.locator("#ags .ag").nth(1).waitFor();
+  await page.click("#open");
+  await page.locator(".mem.ses").waitFor();
+  const ask = async () => {
+    const n = await page.evaluate(() => window.prompts.length);
+    await page.fill("#t", "report what you have done");
+    await page.press("#t", "Enter");
+    await page.waitForFunction(() => document.querySelector("#f").dataset.busy);
+    await page.waitForFunction(() => !document.querySelector("#f").dataset.busy, null, {timeout: 25000});
+    return page.evaluate(k => window.prompts.slice(k), n);
+  };
+  const first = await ask();
+  assert.ok(first.length);
+  for (const p of first) { assert.match(p, /animator made video B, https:\/\/example\.com\/b/); assert.doesNotMatch(p, /has no report of work done elsewhere/); }
+  await page.click("#edit");
+  assert.match(await page.inputValue("#past"), /video B/);
+  await page.fill("#past", "Done: animator made video C.");
+  await page.click("#open");
+  await page.waitForFunction(() => Object.values(window.docs).some(d => /video C/.test(d.context)));
+  assert.ok((await ask()).every(p => p.includes("video C") && !p.includes("video B")));
+  await page.click("#edit");
+  await page.fill("#past", "");
+  await page.click("#open");
+  await page.locator(".mem.ses").waitFor({state: "detached"});
+  for (const p of await ask()) assert.match(p, /never say that nothing was done/);
+  assert.deepEqual(errors, []);
+});

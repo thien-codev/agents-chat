@@ -1,7 +1,7 @@
 // Opens the page in a browser with stand-in replies. It does not test real Claude replies, the database or real work.
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {TEAM, noSidewaysScroll, open, openTeamFile} from "./page.mjs";
+import {TEAM, noSidewaysScroll, open, openTeamFile, withDatabase} from "./page.mjs";
 
 test("create a team, chat with it, and find it again after a reload", async () => {
   const {page, errors} = await open();
@@ -79,6 +79,96 @@ test("import agents from Markdown word for word", async () => {
   assert.equal(await page.locator("#ags textarea").first().inputValue(), "Plans the week.\n\n- Keep this line.");
   assert.deepEqual(errors, []);
 });
+
+const ANSWER = `I found 2 agents in .claude/agents.
+
+\`\`\`\`markdown
+---
+name: planner
+description: Plans the week
+---
+Plans the week word for word.
+
+\`\`\`
+npm test
+\`\`\`
+
+---
+name: checker
+description: Checks the plan
+tools: Read, Bash
+---
+Checks the plan.
+=== work so far ===
+Done: planner made the week plan, version 2.
+=== end of agents ===
+\`\`\`\`
+
+Do you want me to change anything?`;
+for (const [kind, answer] of [["whole answer", ANSWER], ["code block only", ANSWER.split("````")[1].replace("markdown\n", "")], ["answer without its code block", ANSWER.replaceAll("````markdown\n", "").replaceAll("````", "")]]) {
+  test(`agents come over from Claude: ${kind}`, async () => {
+    const {page, errors} = await open(360);
+    await page.evaluate(() => { navigator.clipboard.writeText = async x => { window.copied = x; }; });
+    await page.click("#getb");
+    await page.click("#gcopy");
+    const asked = await page.evaluate(() => window.copied);
+    for (const part of [".claude/agents", "Do not invent agents", "name: role-name", "=== end of agents ==="]) assert.ok(asked.includes(part), part);
+    await noSidewaysScroll(page);
+    await page.fill("#gpaste", answer);
+    await page.click("#gread");
+    await page.locator("#ags .ag").nth(1).waitFor();
+    assert.deepEqual(await page.locator("#ags textarea").evaluateAll(a => a.map(x => x.value)),
+      ["Plans the week\n\nPlans the week word for word.\n\n```\nnpm test\n```", "Checks the plan\n\nChecks the plan."]);
+    assert.match(await page.textContent("#istate"), /Imported 2 agents\. The report/);
+    assert.equal(await page.inputValue("#past"), "Done: planner made the week plan, version 2.");
+    assert.deepEqual(errors, []);
+  });
+}
+
+const REPORT = `**Version B** won. Details:
+### Results
+- **animator-b**: [version B](https://example.com/b), file \`out/b_final.mp4\`
+  - 38 seconds
+- critic: bolder on a phone
+
+1. Pick an idea
+2. Write the hook
+
+| Version | Score |
+| --- | --- |
+| A | 7 |
+| B | 9 |
+
+\`\`\`
+npm run render
+\`\`\`
+<img src=x onerror="window.hacked=1"> [bad](javascript:alert) 2 * 3 * 4 snake_case_name https://example.com/end.`;
+for (const width of [360, 768, 1440]) {
+  test(`a formatted answer is shown as lists, tables and links at ${width} px`, async () => {
+    const {page, errors} = await open(width, withDatabase);
+    await page.addScriptTag({content: `window.reply = p => p.startsWith("This is a busy") ? undefined : ${JSON.stringify(JSON.stringify({say: REPORT, next: [], task: null}).replaceAll("\\n", "\n"))}`});
+    await openTeamFile(page);
+    await page.click("#open");
+    await page.fill("#t", "report");
+    await page.press("#t", "Enter");
+    const m = page.locator("#list .msg:not(.me) .txt", {has: page.locator("table")}).first();
+    await m.waitFor({timeout: 25000});
+    const has = async (sel, texts) => assert.deepEqual(await m.locator(sel).allTextContents(), texts);
+    await has("h5", ["Results"]);
+    await has("ul ul li", ["38 seconds"]);
+    await has("ol li", ["Pick an idea", "Write the hook"]);
+    await has("strong", ["Version B", "animator-b"]);
+    await has("code", ["out/b_final.mp4"]);
+    await has("pre", ["npm run render"]);
+    await has("td", ["A", "7", "B", "9"]);
+    assert.deepEqual(await m.locator("a").evaluateAll(a => a.map(x => x.href)), ["https://example.com/b", "https://example.com/end"]);
+    assert.match(await m.textContent(), /<img src=x onerror="window\.hacked=1"> \[bad\]\(javascript:alert\) 2 \* 3 \* 4 snake_case_name/);
+    assert.equal(await m.locator("img").count(), 0);
+    assert.equal(await page.evaluate(() => window.hacked), undefined);
+    await noSidewaysScroll(page);
+    assert.deepEqual(errors, []);
+  });
+}
 
 test("a copied team comes back with its name, role, context, rules and members", async () => {
   const {page, errors} = await open();
