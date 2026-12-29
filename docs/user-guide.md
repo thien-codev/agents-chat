@@ -102,10 +102,10 @@ A Claude session, such as one in [Claude Code on the web](https://claude.ai/code
 
 ### What each side knows
 
-- **The chat knows the session.** The session keeps a short report: goal, done, decisions, next steps. Every agent reads it before answering.
-- **The session knows the chat.** It reads new messages and tasks at the start of each turn, and writes its progress into the chat.
+- **The chat knows the session.** The session keeps a short report: goal, done, decisions, next steps. Every agent reads it before answering. A decision that you make only in the session reaches the team through this report. If the team doesn't know something, ask the session to update its report.
+- **The session knows the chat.** It reads new messages, all tasks and the team's description and rules at the start of each turn, and writes its progress into the chat. When it finishes a task from the chat, it marks the task as done and saves the result there.
 - **You can write to it from here.** Type @ and its name, such as @claude-session. If the session could set up its own wake-up, your message starts it at once. If not, it reads your message on its next turn.
-- **It can ask the team.** When a session asks a question, press **Let the team answer**. The answer goes back to the session.
+- **It can ask the team.** When a session asks a question, press **Let the team answer**. The answer goes back to the session. The button stays until the team has answered, or until you write to the session yourself.
 
 The report is as fresh as the session's last update. The date is shown when you press the session. A session works with your own Claude limit, also after you close this page. To stop, press it and then **Disconnect**, and tell the session to disconnect too, so that it removes its wake-up.
 
@@ -164,6 +164,7 @@ The page has no price of its own. Every answer uses your own Claude account and 
 - **"That reply did not come through."** Press **Continue** to try again.
 - **"Not saved."** The browser is full or blocks saving, for example in a private window. Press **Edit team**, then **Copy team**, before you close the page.
 - **My teams are gone.** If they were saved in a browser, open that same browser on the same device. If its data was cleared, import your copy.
+- **You reloaded the page while agents were answering.** In the same tab, they go on by themselves. On another device or in another tab, press **Continue**.
 - **An agent answers too generally.** Press **Edit team**, open the agent and press **Strengthen**. Adding facts to your description of the work helps too.
 - **The chat is too long.** Copy the important decisions into the description, then go on. Agents read only the latest messages.
 
