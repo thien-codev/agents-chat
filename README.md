@@ -28,7 +28,7 @@ These pictures also come from the running page. The replies in them are fixed st
 
 ### Test results
 
-On 29 December 2026, `npm test` ran 44 browser tests: 44 passed, 0 failed.
+On 29 December 2026, `npm test` ran 47 browser tests: 47 passed, 0 failed.
 
 | What was tested | Result |
 |---|---|
@@ -38,6 +38,7 @@ On 29 December 2026, `npm test` ran 44 browser tests: 44 passed, 0 failed.
 | Import agents from Markdown word for word | Passed |
 | Agents come over from a Claude chat or session, in three ways of copying the answer (3 tests) | Passed |
 | Agents know the work they did before the chat, and you can change that report | Passed |
+| Formatted answers show lists, tables, links and code at 360, 768 and 1440 px, and never run HTML from a message (3 tests) | Passed |
 | A copied team comes back with its name, role, context, rules and members | Passed |
 | A pasted task result goes to the chat and the team answers | Passed |
 | A visitor who can't save to the database keeps the team in the browser | Passed |

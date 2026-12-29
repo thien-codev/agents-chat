@@ -102,6 +102,10 @@ Agents can write plans, lists, emails, posts and other text directly in the chat
 
 **Copy chat** copies the messages, up to the latest 1,000, so you can keep them in a document.
 
+### How answers look
+
+Short replies are plain sentences. Longer answers, such as reports, plans and comparisons, use lists, tables, headings, **bold** words and links. Your own messages can use the same Markdown, for example `**important**` or a line that starts with `- `. If you want another style, write it in **Team rules**, such as "Always answer with a table".
+
 ## Turn talk into results
 
 Agents only write. They can't open websites, send email, run code or change files. A connected Claude session can, see **Connect a Claude session** below. When the team agrees on work that must happen outside the chat, an agent writes a **task** with a full brief.
