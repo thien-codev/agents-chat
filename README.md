@@ -4,6 +4,35 @@ A group chat where a team of AI agents works together with you. You describe you
 
 New here? Read [How to use the agent team chat](docs/user-guide.md). It also opens inside the page, from **How it works** and **Guide**, or with `#guide` at the end of the page's link.
 
+## See it working
+
+These pictures come from the running page. The replies in them are fixed stand-in text, also where a model name shows, and not real Claude answers.
+
+![A team of five agents answers a message in the group chat](docs/images/chat.png)
+
+![The setup page lists five proposed members, each with a drawn character](docs/images/members.png)
+
+| Setup on a phone | The guide inside the page | Chat in dark mode |
+|---|---|---|
+| ![Setup on a phone](docs/images/phone-setup.png) | ![The guide on a phone](docs/images/phone-guide.png) | ![The chat on a phone in dark mode](docs/images/phone-chat-dark.png) |
+
+### Test results
+
+On 29 December 2026, `npm test` ran 10 browser tests: 10 passed, 0 failed.
+
+| What was tested | Result |
+|---|---|
+| Create a team, chat with it, and find it again after a reload | Passed |
+| Import agents from Markdown word for word | Passed |
+| A copied team comes back with its name, role, context, rules and members | Passed |
+| A pasted task result goes to the chat and the team answers | Passed |
+| A visitor who can't save to the database keeps the team in the browser | Passed |
+| A full browser says that the team is not saved | Passed |
+| The guide opens from the page and from a `#guide` link | Passed |
+| Setup and chat fit 360, 768 and 1440 px screens (3 tests) | Passed |
+
+Not covered yet: real Claude replies, the real artifact database, and a visitor from another organization.
+
 ## How it works
 
 The app is one web page, published as a Claude artifact. It has no server of its own.
@@ -28,6 +57,7 @@ The app is one web page, published as a Claude artifact. It has no server of its
 - `scripts/build.mjs`: joins these files into `dist/index.html`, the file that gets published
 - `scripts/guide.mjs`: turns the guide into HTML. It knows only the Markdown listed at its top
 - `scripts/dev.mjs` and `dev/claude-stand-in.js`: run the page locally with fixed replies
+- `scripts/screenshots.mjs`: takes the pictures in `docs/images/` again, with `npm run screenshots`
 - `test/smoke.test.mjs`: browser tests
 - `docs/design-note.md`: why the design looks the way it does
 
