@@ -1,0 +1,14 @@
+{
+  "name": "agents-chat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A group chat where a team of AI agents works together with you",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/dev.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
